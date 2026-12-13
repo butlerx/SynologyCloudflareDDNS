@@ -1,24 +1,34 @@
 """Create DNS records."""
 
-from CloudFlare import CloudFlare
-from CloudFlare.exceptions import CloudFlareAPIError
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from cloudflare import APIError
 
 from synology_cloudflare_ddns.utils.logger import get_logger
+
+if TYPE_CHECKING:
+    from cloudflare import Cloudflare
+
+    from .types import RecordType
 
 logger = get_logger("dns.add")
 
 
-def add_record(cf: CloudFlare, zone_id: str, dns_name: str, ip_address_type: str, ip_address: str) -> bool:
+def add_record(
+    cf: Cloudflare, zone_id: str, dns_name: str, ip_address_type: RecordType, ip_address: str
+) -> bool:
     """No existing dns record to update, so create one. Returns True on success."""
-    dns_record = {"name": dns_name, "type": ip_address_type, "content": ip_address}
     log_fields = {"dns_name": dns_name, "type": ip_address_type, "content": ip_address}
     try:
-        cf.zones.dns_records.post(zone_id, data=dns_record)
-    except CloudFlareAPIError as err:
+        # ttl=1 is Cloudflare's "automatic", the API default the v2 client relied on.
+        cf.dns.records.create(zone_id=zone_id, name=dns_name, type=ip_address_type, content=ip_address, ttl=1)
+    except APIError as err:
         # TRY400: API failures are expected here, so log the error without a traceback.
         logger.error(  # noqa: TRY400
             "failed to create dns entry",
-            extra={**log_fields, "method": "zones.dns_records.post", "err": err},
+            extra={**log_fields, "method": "dns.records.create", "err": err},
         )
         return False
     logger.info("DNS record added", extra=log_fields)

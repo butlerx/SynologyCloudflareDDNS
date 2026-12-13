@@ -7,7 +7,7 @@ integrated into Synology NAS UI. It largely refers to
 1.  Install Python 3.11 or newer from the Synology Package Center using the NAS
     web interface.
 2.  Enable the SSH connection and ssh into your NAS
-3.  Install pip for python3, then get python-cloudflare
+3.  Install pip for python3, then install this package (it pulls in the Cloudflare SDK)
 
 ```
 sudo python3 -m ensurepip
