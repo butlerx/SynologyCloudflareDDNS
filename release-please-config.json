@@ -41,7 +41,14 @@
           "hidden": true
         }
       ],
-      "bump-patch-for-minor-pre-major": true
+      "bump-patch-for-minor-pre-major": true,
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "uv.lock",
+          "jsonpath": "$.package[?(@.name.value=='synology-cloudflare-ddns')].version"
+        }
+      ]
     }
   },
   "bump-minor-pre-major": true,
