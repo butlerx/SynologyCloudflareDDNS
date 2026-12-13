@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/butlerx/SynologyCloudflareDDNS/compare/v0.2.0...v0.2.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **deps:** move to the cloudflare 5 SDK ([#24](https://github.com/butlerx/SynologyCloudflareDDNS/issues/24)) ([839fea0](https://github.com/butlerx/SynologyCloudflareDDNS/commit/839fea027e614a38c1a8d75ccd6f9bfeea45f4d2))
+
 ## [0.2.0](https://github.com/butlerx/SynologyCloudflareDDNS/compare/v0.1.0...v0.2.0) (2026-11-15)
 
 
