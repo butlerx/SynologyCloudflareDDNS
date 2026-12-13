@@ -32,32 +32,6 @@ jobs:
         with:
           token: ${{ secrets.AUTOMERGE_TOKEN }}
 
-  # release-please bumps pyproject.toml but can't update uv.lock, so the lock's
-  # own-package version would drift and the uv-lock hook would fail the release PR.
-  sync-lock:
-    needs: release-please
-    if: needs.release-please.outputs.pr != ''
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ fromJSON(needs.release-please.outputs.pr).headBranchName }}
-          # Needed to push the lock update back to the release branch.
-          persist-credentials: true # zizmor: ignore[artipacked]
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with:
-          enable-cache: false
-      - run: uv lock
-      - name: Commit the updated lock
-        run: |
-          git diff --quiet uv.lock && exit 0
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'chore: sync uv.lock with the release version' uv.lock
-          git push
-
   build:
     needs: release-please
     # A push builds only when release-please cut a release; a manual dispatch
@@ -87,8 +61,7 @@ jobs:
             echo "tag ${RELEASE_TAG} does not match pyproject version ${version}" >&2
             exit 1
           fi
-      # Release PRs are opened with GITHUB_TOKEN, so CI never runs on them;
-      # test here so a failing build can't reach PyPI.
+      # Test again on the merged commit so a failing build can't reach PyPI.
       - run: uv sync --frozen
       - run: uv run pytest
       - run: uv build
