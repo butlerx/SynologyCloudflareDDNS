@@ -8,7 +8,7 @@ https://raw.githubusercontent.com/cloudflare/python-cloudflare/master/examples/e
 import logging
 import sys
 
-from CloudFlare import CloudFlare
+from cloudflare import Cloudflare
 
 from synology_cloudflare_ddns.utils.logger import get_logger
 
@@ -21,7 +21,7 @@ logger = get_logger("synology_cloudflare_ddns")
 def update_records(api_key: str, dns_name: str, ip_address: str) -> int:
     """Point dns_name at ip_address, creating the record if it doesn't exist."""
     ip_address_type = "AAAA" if ":" in ip_address else "A"
-    cloudflare = CloudFlare(token=api_key)
+    cloudflare = Cloudflare(api_token=api_key)
 
     zone = dns.find_zone(cloudflare, dns_name)
     if zone is None:
